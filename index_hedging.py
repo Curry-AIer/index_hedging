@@ -116,7 +116,7 @@ def extract_email(secret_key):
     sorted_mailidlist = [mail[0] for mail in sorted_mail_with_dates]
 
     # 解析内容：
-    hong_yuan_info, zhi_sui_info, wei_guan_info_a, wei_guan_info_b, qing_yan_he_xin_info, qing_yan_jie_bei_info, wan_yan_1_info, kai_du_info, liang_chuang_info, wan_yan_3_info, han_rong_info, zheng_ding_info, hui_jin_info, meng_xi_info = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
+    hong_yuan_info_1, hong_yuan_info_2, zhi_sui_info, wei_guan_info_a, wei_guan_info_b, qing_yan_he_xin_info, qing_yan_jie_bei_yi_info, qing_yan_jie_bei_er_info, wan_yan_1_info, kai_du_info, liang_chuang_info, wan_yan_3_info, han_rong_info, zheng_ding_info, hui_jin_info, meng_xi_info = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
     for mail_id in sorted_mailidlist:
         result, data = email_server.fetch(mail_id, '(RFC822)')  # 通过邮件id获取邮件
         email_message = email.message_from_bytes(data[0][1])  # 邮件内容（未解析）
@@ -234,8 +234,8 @@ def extract_email(secret_key):
                         #         qing_yan_he_xin_info['计提前金额'] = ji_ti_qian_jin_e
                         #         qing_yan_he_xin_info['计提后金额'] = ji_ti_hou_jin_e
                         #         qing_yan_he_xin_info['当期业绩报酬'] = dang_qi_ye_ji_bao_chou
-                        # #qing yan jie bei
-                        # if re.search(b'\xe8\x99\x9a\xe6\x8b\x9f.*\xe9\x9d\x92\xe7\x90\xb0\xe6\x8d\xb7\xe5\x8c\x97'.decode('utf-8'), body, re.DOTALL):
+                        # #qing yan jie bei yi
+                        # if re.search(b'\xe8\x99\x9a\xe6\x8b\x9f.*\xe9\x9d\x92\xe7\x90\xb0\xe6\x8d\xb7\xe5\x8c\x97\xe4\xb8\x80'.decode('utf-8'), body, re.DOTALL):
                         #     td_contents = re.findall(r'left:10px">(.*?)</td>', body, flags=re.DOTALL)
                         #     # print(td_contents)
                         #     ming_cheng = td_contents[1]
@@ -246,38 +246,59 @@ def extract_email(secret_key):
                         #     ji_ti_qian_jin_e = fen_e * dan_wei_jing_zhi
                         #     dang_qi_ye_ji_bao_chou = float(td_contents[9])
                         #     ji_ti_hou_jin_e = ji_ti_qian_jin_e - dang_qi_ye_ji_bao_chou
-                        #     if not (qing_yan_jie_bei_info.get('产品名称', 0)):
-                        #         qing_yan_jie_bei_info['产品名称'] = f"{get_initials(ming_cheng[:2])}({get_initials(ming_cheng[2:4])})"
-                        #         qing_yan_jie_bei_info['净值日期'] = jing_zhi_ri_qi
-                        #         qing_yan_jie_bei_info['持有份额'] = fen_e
-                        #         qing_yan_jie_bei_info['单位净值'] = dan_wei_jing_zhi
-                        #         qing_yan_jie_bei_info['虚拟净值'] = xu_ni_jing_zhi
-                        #         qing_yan_jie_bei_info['计提前金额'] = ji_ti_qian_jin_e
-                        #         qing_yan_jie_bei_info['计提后金额'] = ji_ti_hou_jin_e
-                        #         qing_yan_jie_bei_info['当期业绩报酬'] = dang_qi_ye_ji_bao_chou
-                        #kai du
-                        if re.search(b'\xe8\x99\x9a\xe6\x8b\x9f.*\xe5\x87\xaf\xe8\xaf\xbb'.decode('utf-8'), body, re.DOTALL):
-                            td_contents = re.findall(r'<td>(.*?)</td>', body, flags=re.DOTALL)
+                        #     if not (qing_yan_jie_bei_yi_info.get('产品名称', 0)):
+                        #         qing_yan_jie_bei_yi_info['产品名称'] = f"{get_initials(ming_cheng[:2])}({get_initials(ming_cheng[2:4])})"
+                        #         qing_yan_jie_bei_yi_info['净值日期'] = jing_zhi_ri_qi
+                        #         qing_yan_jie_bei_yi_info['持有份额'] = fen_e
+                        #         qing_yan_jie_bei_yi_info['单位净值'] = dan_wei_jing_zhi
+                        #         qing_yan_jie_bei_yi_info['虚拟净值'] = xu_ni_jing_zhi
+                        #         qing_yan_jie_bei_yi_info['计提前金额'] = ji_ti_qian_jin_e
+                        #         qing_yan_jie_bei_yi_info['计提后金额'] = ji_ti_hou_jin_e
+                        #         qing_yan_jie_bei_yi_info['当期业绩报酬'] = dang_qi_ye_ji_bao_chou
+                        #qing yan jie bei er
+                        if re.search(b'\xe8\x99\x9a\xe6\x8b\x9f.*\xe9\x9d\x92\xe7\x90\xb0\xe6\x8d\xb7\xe5\x8c\x97\xe4\xba\x8c'.decode('utf-8'), body, re.DOTALL):
+                            td_contents = re.findall(r'padding:5px;\'>(.*?)</td>', body, flags=re.DOTALL)
                             # print(td_contents)
-                            ming_cheng = td_contents[1]
-                            jing_zhi_ri_qi = datetime.strptime(td_contents[2], "%Y%m%d").strftime("%Y-%m-%d")
-                            fen_e = float(td_contents[6].replace(',',''))
+                            ming_cheng = b'\xe9\x9d\x92\xe7\x90\xb0'.decode('utf-8')
+                            jing_zhi_ri_qi = datetime.strptime(td_contents[2], "%Y-%m-%d").strftime("%Y-%m-%d")
+                            fen_e = float(td_contents[4].replace(',',''))
                             dan_wei_jing_zhi = float(td_contents[7].replace(',',''))
-                            xu_ni_jing_zhi = float(td_contents[10].replace(',',''))
-                            ji_ti_qian_jin_e = float(td_contents[5].replace(',',''))
-                            ji_ti_hou_jin_e = ji_ti_qian_jin_e - float(td_contents[9].replace(',',''))
-                            dang_qi_ye_ji_bao_chou = float(td_contents[9].replace(',',''))
-                            if not (kai_du_info.get('产品名称', 0)):
-                                kai_du_info['产品名称'] = get_initials(ming_cheng[:2])
-                                kai_du_info['净值日期'] = jing_zhi_ri_qi
-                                kai_du_info['计提前金额'] = ji_ti_qian_jin_e
-                                kai_du_info['计提后金额'] = ji_ti_hou_jin_e
-                                kai_du_info['当期业绩报酬'] = dang_qi_ye_ji_bao_chou
-                                kai_du_info['持有份额'] = fen_e
-                                kai_du_info['单位净值'] = dan_wei_jing_zhi
-                                kai_du_info['虚拟净值'] = xu_ni_jing_zhi
-                        #hong yuan
-                        if re.search(b'\xe8\x99\x9a\xe6\x8b\x9f.*\xe6\xb3\x93\xe5\x8e\x9f'.decode('utf-8'), body, re.DOTALL):
+                            xu_ni_jing_zhi = float(td_contents[6].replace(',',''))
+                            ji_ti_qian_jin_e = fen_e * dan_wei_jing_zhi
+                            dang_qi_ye_ji_bao_chou = float(td_contents[5].replace(',',''))
+                            ji_ti_hou_jin_e = ji_ti_qian_jin_e - dang_qi_ye_ji_bao_chou
+                            if not (qing_yan_jie_bei_er_info.get('产品名称', 0)):
+                                qing_yan_jie_bei_er_info['产品名称'] = f"{get_initials(ming_cheng[:2])}"
+                                qing_yan_jie_bei_er_info['净值日期'] = jing_zhi_ri_qi
+                                qing_yan_jie_bei_er_info['持有份额'] = fen_e
+                                qing_yan_jie_bei_er_info['单位净值'] = dan_wei_jing_zhi
+                                qing_yan_jie_bei_er_info['虚拟净值'] = xu_ni_jing_zhi
+                                qing_yan_jie_bei_er_info['计提前金额'] = ji_ti_qian_jin_e
+                                qing_yan_jie_bei_er_info['计提后金额'] = ji_ti_hou_jin_e
+                                qing_yan_jie_bei_er_info['当期业绩报酬'] = dang_qi_ye_ji_bao_chou
+                        # #kai du
+                        # if re.search(b'\xe8\x99\x9a\xe6\x8b\x9f.*\xe5\x87\xaf\xe8\xaf\xbb'.decode('utf-8'), body, re.DOTALL):
+                        #     td_contents = re.findall(r'<td>(.*?)</td>', body, flags=re.DOTALL)
+                        #     # print(td_contents)
+                        #     ming_cheng = td_contents[1]
+                        #     jing_zhi_ri_qi = datetime.strptime(td_contents[2], "%Y%m%d").strftime("%Y-%m-%d")
+                        #     fen_e = float(td_contents[6].replace(',',''))
+                        #     dan_wei_jing_zhi = float(td_contents[7].replace(',',''))
+                        #     xu_ni_jing_zhi = float(td_contents[10].replace(',',''))
+                        #     ji_ti_qian_jin_e = float(td_contents[5].replace(',',''))
+                        #     ji_ti_hou_jin_e = ji_ti_qian_jin_e - float(td_contents[9].replace(',',''))
+                        #     dang_qi_ye_ji_bao_chou = float(td_contents[9].replace(',',''))
+                        #     if not (kai_du_info.get('产品名称', 0)):
+                        #         kai_du_info['产品名称'] = get_initials(ming_cheng[:2])
+                        #         kai_du_info['净值日期'] = jing_zhi_ri_qi
+                        #         kai_du_info['计提前金额'] = ji_ti_qian_jin_e
+                        #         kai_du_info['计提后金额'] = ji_ti_hou_jin_e
+                        #         kai_du_info['当期业绩报酬'] = dang_qi_ye_ji_bao_chou
+                        #         kai_du_info['持有份额'] = fen_e
+                        #         kai_du_info['单位净值'] = dan_wei_jing_zhi
+                        #         kai_du_info['虚拟净值'] = xu_ni_jing_zhi
+                        #hong yuan 1
+                        if re.search(b'\xe8\x99\x9a\xe6\x8b\x9f.*\xe5\xbf\xb1.*\xe6\xb3\x93\xe5\x8e\x9f'.decode('utf-8'), body, re.DOTALL):
                             td_contents = re.findall(r'<td>(.*?)</td>', body, flags=re.DOTALL)
                             # print(td_contents)
                             ming_cheng = td_contents[2].split('：')[-1]
@@ -288,15 +309,36 @@ def extract_email(secret_key):
                             ji_ti_qian_jin_e = round(dan_wei_jing_zhi * fen_e, 2)
                             ji_ti_hou_jin_e = round(xu_ni_jing_zhi * fen_e, 2)
                             dang_qi_ye_ji_bao_chou = round(ji_ti_qian_jin_e - ji_ti_hou_jin_e, 2)
-                            if not (hong_yuan_info.get('产品名称', 0)):
-                                hong_yuan_info['产品名称'] = get_initials(ming_cheng[:2])
-                                hong_yuan_info['净值日期'] = jing_zhi_ri_qi
-                                hong_yuan_info['计提前金额'] = ji_ti_qian_jin_e
-                                hong_yuan_info['计提后金额'] = ji_ti_hou_jin_e
-                                hong_yuan_info['当期业绩报酬'] = dang_qi_ye_ji_bao_chou
-                                hong_yuan_info['持有份额'] = fen_e
-                                hong_yuan_info['单位净值'] = dan_wei_jing_zhi
-                                hong_yuan_info['虚拟净值'] = xu_ni_jing_zhi
+                            if not (hong_yuan_info_1.get('产品名称', 0)):
+                                hong_yuan_info_1['产品名称'] = get_initials(ming_cheng[:2]+'1')
+                                hong_yuan_info_1['净值日期'] = jing_zhi_ri_qi
+                                hong_yuan_info_1['计提前金额'] = ji_ti_qian_jin_e
+                                hong_yuan_info_1['计提后金额'] = ji_ti_hou_jin_e
+                                hong_yuan_info_1['当期业绩报酬'] = dang_qi_ye_ji_bao_chou
+                                hong_yuan_info_1['持有份额'] = fen_e
+                                hong_yuan_info_1['单位净值'] = dan_wei_jing_zhi
+                                hong_yuan_info_1['虚拟净值'] = xu_ni_jing_zhi
+                        #hong yuan 2
+                        if re.search(b'\xe8\x99\x9a\xe6\x8b\x9f.*\xe9\x94\x8b.*\xe6\xb3\x93\xe5\x8e\x9f'.decode('utf-8'), body, re.DOTALL):
+                            td_contents = re.findall(r'<td>(.*?)</td>', body, flags=re.DOTALL)
+                            # print(td_contents)
+                            ming_cheng = td_contents[2].split('：')[-1]
+                            jing_zhi_ri_qi = td_contents[4].split('：')[-1]
+                            fen_e = float(td_contents[7].split('：')[-1].replace(',',''))
+                            dan_wei_jing_zhi = float(td_contents[8].split('：')[-1].replace(',',''))
+                            xu_ni_jing_zhi = float(td_contents[10].split('：')[-1].replace(',',''))
+                            ji_ti_qian_jin_e = round(dan_wei_jing_zhi * fen_e, 2)
+                            ji_ti_hou_jin_e = round(xu_ni_jing_zhi * fen_e, 2)
+                            dang_qi_ye_ji_bao_chou = round(ji_ti_qian_jin_e - ji_ti_hou_jin_e, 2)
+                            if not (hong_yuan_info_2.get('产品名称', 0)):
+                                hong_yuan_info_2['产品名称'] = get_initials(ming_cheng[:2]+'2')
+                                hong_yuan_info_2['净值日期'] = jing_zhi_ri_qi
+                                hong_yuan_info_2['计提前金额'] = ji_ti_qian_jin_e
+                                hong_yuan_info_2['计提后金额'] = ji_ti_hou_jin_e
+                                hong_yuan_info_2['当期业绩报酬'] = dang_qi_ye_ji_bao_chou
+                                hong_yuan_info_2['持有份额'] = fen_e
+                                hong_yuan_info_2['单位净值'] = dan_wei_jing_zhi
+                                hong_yuan_info_2['虚拟净值'] = xu_ni_jing_zhi
                         # #wan yan 1
                         # if re.search(b'\xe8\x99\x9a\xe6\x8b\x9f.*\xe9\xa1\xbd\xe5\xb2\xa9\xe4\xb8\xad\xe8\xaf\x812000\xe6\x8c\x87\xe6\x95\xb0\xe5\xa2\x9e\xe5\xbc\xba1\xe5\x8f\xb7'.decode('utf-8'), body, re.DOTALL):
                         #     td_contents = re.findall(r'<td>(.*?)</td>', body, flags=re.DOTALL)
@@ -444,7 +486,7 @@ def extract_email(secret_key):
                         #         meng_xi_info['持有份额'] = fen_e
                         #         meng_xi_info['单位净值'] = dan_wei_jing_zhi
                         #         meng_xi_info['虚拟净值'] = xu_ni_jing_zhi
-    df = pd.DataFrame([kai_du_info, hong_yuan_info])
+    df = pd.DataFrame([hong_yuan_info_1, hong_yuan_info_2, qing_yan_jie_bei_er_info])
     df = df.sort_values(by="计提前金额", ascending=False).set_index("产品名称", drop=True)
     ji_ti_qian_zong_jin_e = round(df['计提前金额'].sum(), 2)
     ji_ti_hou_zong_jin_e = round(df['计提后金额'].sum(), 2)
@@ -458,37 +500,6 @@ def extract_email(secret_key):
         '虚拟净值': '{:,.4f}'
     })
     return df, ji_ti_qian_zong_jin_e, ji_ti_hou_zong_jin_e, dang_qi_zong_ye_ji_bao_chou
-
-def show_hedging_calculator():
-    # 打印对冲计算器
-    st.subheader("对冲计算器")
-    long_money = st.text_input("请输入考虑杠杆的多头持仓（万元）：", "")
-
-    if "compute_button_clicked" not in st.session_state:
-        st.session_state.compute_button_clicked = False
-
-    if st.button("计算", disabled=st.session_state.compute_button_clicked):
-        with st.spinner("计算中，请稍候..."):
-            try:
-                long_money = float(long_money.replace(",", ""))
-            except ValueError:
-                st.write("多头持仓输入不合法，请重新输入！")
-            else:
-                if isinstance(long_money, (int, float)) and long_money > 0:
-                    beijing_tz = timezone(timedelta(hours=8))
-                    compute_time_obj = datetime.now(beijing_tz).strftime("%Y-%m-%d %H:%M:%S")
-                    futures_fees_info_df, update_time = generate_table(long_money)
-
-                    if not futures_fees_info_df.empty:
-                        st.write(f"点击计算时间：{compute_time_obj}")
-                        st.write(f"期货数据刷新时间：{update_time}")
-                        st.write("")
-                        st.dataframe(futures_fees_info_df.set_index("合约代码", drop=True), use_container_width=True)
-                    else:
-                        st.write("无法获取期货数据，请检查网络连接或稍后重试。")
-                else:
-                    st.write("多头持仓输入不合法，请重新输入！")
-        st.session_state.compute_button_clicked = False  # 解锁button
 
 def main():
     # 打印持仓信息
@@ -519,14 +530,12 @@ def main():
                 st.error("密码错误！请输入正确的密码。")
                 st.write("")
                 st.write("")
-                show_hedging_calculator()
                 return
         else:
             st.session_state.refresh_button_clicked = False
             st.error("输入密码不能为空！请重新输入。")
             st.write("")
             st.write("")
-            show_hedging_calculator()
             return
     if (st.session_state["pwd_success"]):
         st.session_state["pwd_success"] = False
@@ -555,7 +564,6 @@ def main():
     st.write("")
     st.write("")
     st.write("")
-    show_hedging_calculator()
 
 
 if __name__ == '__main__':
