@@ -30,52 +30,6 @@ def decrypt_string(encrypted_data, key):
     original_data = unpadder.update(decrypted_data) + unpadder.finalize()
     return original_data.decode()
 
-def fetch_futures_fees_info():
-    error_placeholder = st.empty()  # 创建一个占位符
-    for i in range(10):  # 尝试10次
-        try:
-            data = ak.futures_fees_info()
-        except Exception as e:
-            error_placeholder.write(f"第 {i+1} 次获取期货数据失败，正在重试...")
-        else:
-            error_placeholder.empty()  # 清除错误信息
-            return data
-    error_placeholder.write("多次尝试获取期货数据失败，请检查网络后重试。")
-    return pd.DataFrame()
-
-def generate_table(long_money):
-    """生成表格"""
-    long_money = float(long_money)*10000
-    futures_fees_info_df = fetch_futures_fees_info()
-
-    if futures_fees_info_df.empty:
-        return pd.DataFrame(), None
-
-    # 以下为表格计算代码
-    futures_fees_info_df = futures_fees_info_df[futures_fees_info_df['合约代码'].str.contains('IM|IC', regex=True)]
-    futures_fees_info_df["做多保证金率（按金额）"] = pd.Series(0.14, index=futures_fees_info_df.index, dtype='float32')
-    for index, row in futures_fees_info_df.iterrows():
-        row["最新价"] = row["最新价"] if row["最新价"] > 100 else row["上日收盘价"]
-        futures_fees_info_df.loc[index,"最新价"] = row["最新价"]
-        futures_fees_info_df.loc[index,"1手市值"] = int(row["最新价"] * row["合约乘数"])
-        futures_fees_info_df.loc[index,"做多1手保证金"] = int(row["最新价"] * row["合约乘数"] * row["做多保证金率（按金额）"])
-
-    futures_fees_info_df["最新价"] = futures_fees_info_df["最新价"].astype(float)
-    futures_fees_info_df["实时涨跌幅"] = (futures_fees_info_df["最新价"] / futures_fees_info_df["上日收盘价"] - 1).apply(lambda x: f"{x:+.2%}")
-    update_time = futures_fees_info_df["更新时间"].iloc[-1]
-
-    futures_fees_info_df["需做空（手）"] = (long_money // futures_fees_info_df["1手市值"]).astype('int64')
-    futures_fees_info_df["已对冲总金额"] = (futures_fees_info_df["需做空（手）"] * futures_fees_info_df["1手市值"]).astype('int64')
-    futures_fees_info_df["未对冲总金额"] = (long_money - futures_fees_info_df["已对冲总金额"]).astype('int64')
-    futures_fees_info_df["对冲账户所需保证金"] = (futures_fees_info_df["已对冲总金额"] * row["做多保证金率（按金额）"]).astype('int64')
-    futures_fees_info_df["对冲账户所需总权益"] = (futures_fees_info_df["对冲账户所需保证金"] + long_money * 0.1).astype('int64')
-    futures_fees_info_df = futures_fees_info_df.filter(items=["合约代码", "合约名称", "1手市值",
-                                                              "需做空（手）", "已对冲总金额", "未对冲总金额",
-                                                              "对冲账户所需总权益", "对冲账户所需保证金",
-                                                              "上日收盘价", "最新价", "实时涨跌幅", "持仓量", "合约乘数", "做多保证金率（按金额）", "做多1手保证金"])
-    futures_fees_info_df["做多保证金率（按金额）"] = futures_fees_info_df["做多保证金率（按金额）"].apply(lambda x: f"{x:.2%}")
-    futures_fees_info_df = futures_fees_info_df.rename(columns={"1手市值":"1手合约市值（元）", "持仓量":"市场总持仓量", "做多保证金率（按金额）":"保证金率"})
-    return futures_fees_info_df, update_time
 
 def extract_email(secret_key):
     email_value_config = {
